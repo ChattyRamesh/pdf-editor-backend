@@ -1,0 +1,16 @@
+services:
+  pdf-editor-backend:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      PDF_DATA_DIR: /app/data/documents
+      FRONTEND_ORIGIN: http://localhost:5173
+      PDF_SECURITY_ENABLED: ${PDF_SECURITY_ENABLED:-false}
+      PDF_ADMIN_USERNAME: ${PDF_ADMIN_USERNAME:-}
+      PDF_ADMIN_EMAIL: ${PDF_ADMIN_EMAIL:-}
+      PDF_ADMIN_PASSWORD: ${PDF_ADMIN_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+    volumes:
+      - ./data:/app/data
