@@ -162,6 +162,18 @@ class DocumentApiIntegrationTest {
         }
     }
 
+    @Test
+    void publishesOpenApiSpecificationForDocumentAndPdfRoutes() throws Exception {
+        MvcResult result = mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode specification = objectMapper.readTree(result.getResponse().getContentAsString());
+        org.junit.jupiter.api.Assertions.assertEquals("PDF Editor API",
+                specification.path("info").path("title").asText());
+        org.junit.jupiter.api.Assertions.assertTrue(specification.path("paths").has("/api/documents/upload"));
+        org.junit.jupiter.api.Assertions.assertTrue(specification.path("paths").has("/api/pdf/merge"));
+    }
+
     private byte[] pdf(int pages) throws Exception {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             for (int index = 0; index < pages; index++) {

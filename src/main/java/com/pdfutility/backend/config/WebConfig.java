@@ -48,7 +48,13 @@ public class WebConfig {
                                 response.setStatus(HttpStatus.FORBIDDEN.value())))
                 .authorizeHttpRequests(authorize -> {
                     if (securityEnabled) {
-                        authorize.requestMatchers("/api/health", "/api/auth/**").permitAll()
+                        authorize.requestMatchers(
+                                        "/api/health",
+                                        "/api/auth/**",
+                                        "/swagger-ui.html",
+                                        "/swagger-ui/**",
+                                        "/v3/api-docs/**")
+                                .permitAll()
                                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                                 .anyRequest().authenticated();
                     } else {

@@ -3,7 +3,6 @@ package com.pdfutility.backend.audit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
@@ -22,7 +21,7 @@ public class AuditLogEntity {
     @Column(nullable = false, length = 200)
     private String action;
 
-    @Lob
+    @Column(columnDefinition = "text")
     private String details;
 
     @Column(nullable = false)

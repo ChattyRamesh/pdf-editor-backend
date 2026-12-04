@@ -26,9 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api")
+@Tag(name = "Documents", description = "Upload, organize, version, and annotate PDF documents.")
+@SecurityRequirement(name = "bearerAuth")
 public class DocumentController {
     private final DocumentService documents;
 
@@ -37,16 +42,19 @@ public class DocumentController {
     }
 
     @GetMapping("/health")
+    @Operation(summary = "Check API health")
     public Map<String, String> health() {
         return Map.of("status", "ok", "mode", "local");
     }
 
     @GetMapping("/documents")
+    @Operation(summary = "List documents", description = "Set includeTrash=true to include trashed documents.")
     public List<Map<String, Object>> list(@RequestParam(defaultValue = "false") boolean includeTrash) {
         return documents.list(includeTrash);
     }
 
     @PostMapping(value = "/documents/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Upload PDF documents", description = "Upload up to 20 PDF files, each up to 100 MB.")
     public ResponseEntity<List<Map<String, Object>>> upload(@RequestParam("files") List<MultipartFile> files) {
         return ResponseEntity.status(HttpStatus.CREATED).body(documents.upload(files));
     }
@@ -84,6 +92,7 @@ public class DocumentController {
     }
 
     @PutMapping("/documents/{id}/annotations")
+    @Operation(summary = "Replace document annotations", description = "Replaces the complete annotation list; accepts up to 500 items.")
     public Map<String, Object> replaceAnnotations(@PathVariable String id, @RequestBody JsonNode request) {
         return Map.of("annotations", documents.replaceAnnotations(id, request));
     }

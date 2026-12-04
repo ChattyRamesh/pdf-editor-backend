@@ -18,9 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/pdf")
+@Tag(name = "PDF operations", description = "Merge, split, rotate, and export PDF files.")
+@SecurityRequirement(name = "bearerAuth")
 public class PdfController {
     private final PdfOperationsService pdfOperations;
 
@@ -29,17 +34,20 @@ public class PdfController {
     }
 
     @PostMapping(value = "/merge", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Merge PDF files", description = "Upload 2–20 PDFs; returns a merged PDF.")
     public ResponseEntity<Resource> merge(@RequestParam("files") List<MultipartFile> files) {
         return output(pdfOperations.merge(files), "merged-document.pdf");
     }
 
     @PostMapping(value = "/split", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Extract pages", description = "Page ranges are 1-based, for example 1,3-5.")
     public ResponseEntity<Resource> split(@RequestParam("file") MultipartFile file,
                                           @RequestParam("pages") String pages) {
         return output(pdfOperations.split(file, pages), "split-document.pdf");
     }
 
     @PostMapping(value = "/rotate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Rotate pages", description = "Rotation degrees must be a multiple of 90; defaults to 90.")
     public ResponseEntity<Resource> rotate(@RequestParam("file") MultipartFile file,
                                            @RequestParam(defaultValue = "90") int degrees,
                                            @RequestParam(required = false) String pages) {
@@ -47,6 +55,7 @@ public class PdfController {
     }
 
     @PostMapping(value = "/export", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_PDF_VALUE)
+    @Operation(summary = "Export annotations to PDF", description = "Provide an optional JSON array of annotations.")
     public ResponseEntity<Resource> export(@RequestParam("file") MultipartFile file,
                                            @RequestParam(required = false) String annotations) {
         return output(pdfOperations.export(file, annotations), "edited-document.pdf");

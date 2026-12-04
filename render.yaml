@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: pdf-editor-backend
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: pdf-editor-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PDF_DATA_DIR
+        value: /app/data/documents
+      - key: PDF_SECURITY_ENABLED
+        value: "true"
+      - key: JWT_SECRET
+        sync: false
+      - key: PDF_ADMIN_USERNAME
+        sync: false
+      - key: PDF_ADMIN_EMAIL
+        sync: false
+      - key: PDF_ADMIN_PASSWORD
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
